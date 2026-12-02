@@ -689,6 +689,7 @@
     letter-spacing: 0.04em;
     line-height: 1.2;
     text-transform: none;
+    transition: font-size 220ms ease;
   }
 
   .poem .poem-lines {
@@ -699,6 +700,38 @@
     line-height: 1.35;
     text-transform: none;
     white-space: pre-wrap;
+    transition: font-size 220ms ease;
+  }
+
+  /* Mobile poems: one focused poem reads large; others stay quieter */
+  @media (max-width: 720px) {
+    body.poem-on .piece.poem .poem-title {
+      font-size: clamp(5.5px, calc(var(--d) * 0.042), 8px);
+    }
+
+    body.poem-on .piece.poem .poem-lines {
+      font-size: clamp(5px, calc(var(--d) * 0.04), 7.5px);
+    }
+
+    body.poem-on .piece.poem.poem-focus .poem-title {
+      font-size: calc(clamp(11px, var(--d) * 0.12, 15px) * var(--poem-focus-scale, 1));
+    }
+
+    body.poem-on .piece.poem.poem-focus .poem-lines {
+      font-size: calc(clamp(10px, var(--d) * 0.11, 14px) * var(--poem-focus-scale, 1));
+    }
+
+    body.poem-on .grid .cell:has(.poem.poem-focus) {
+      z-index: 34;
+    }
+
+    body.poem-on .piece.poem.poem-focus {
+      z-index: 6;
+    }
+
+    body.poem-on .piece.poem.poem-focus.poem-fit {
+      transform: translate(var(--poem-focus-x, 0px), var(--poem-focus-y, 0px));
+    }
   }
 
   .cell.poem-fit { z-index: 12; }
@@ -1473,6 +1506,129 @@ metaverse economy with ease.</p>
     return dx * dx + dy * dy <= rad * rad;
   }
 
+  var poemFocus = null;
+  var poemFocusFitTimer = null;
+
+  function isMobilePoems() {
+    return window.matchMedia('(max-width: 720px)').matches;
+  }
+
+  function clearPoemFocus() {
+    var nodes = document.querySelectorAll('.poem-focus');
+    for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove('poem-focus');
+    poemFocus = null;
+    if (poemFocusFitTimer) {
+      clearTimeout(poemFocusFitTimer);
+      poemFocusFitTimer = null;
+    }
+  }
+
+  function fitPoemFocusMobile(piece) {
+    var cell = piece.closest('.cell');
+    var caption = piece.querySelector('.caption');
+    if (!cell || !caption) return;
+    var base = cell.offsetWidth;
+    var maxSize = Math.floor(Math.min(window.innerWidth * 0.84, window.innerHeight * 0.7));
+    var size = Math.min(maxSize, Math.max(base, Math.round(base * 2.35)));
+    piece.classList.add('poem-fit');
+    cell.classList.add('poem-fit');
+    piece.style.removeProperty('--poem-focus-scale');
+    piece.style.setProperty('--poem-focus-x', '0px');
+    piece.style.setProperty('--poem-focus-y', '0px');
+    var guard = 0;
+    while (guard < 40 && size < maxSize) {
+      piece.style.setProperty('--poem-size', size + 'px');
+      if (caption.scrollHeight <= caption.clientHeight + 1 && caption.scrollWidth <= caption.clientWidth + 1) break;
+      size = Math.min(maxSize, size + 18);
+      guard++;
+    }
+    piece.style.setProperty('--poem-size', size + 'px');
+    var scale = 1;
+    guard = 0;
+    while (
+      guard < 8 &&
+      (caption.scrollHeight > caption.clientHeight + 1 || caption.scrollWidth > caption.clientWidth + 1)
+    ) {
+      scale -= 0.04;
+      if (scale < 0.86) break;
+      piece.style.setProperty('--poem-focus-scale', String(scale));
+      guard++;
+    }
+    // Clamp using cell center + target size (ignores any prior translate).
+    var cellRect = cell.getBoundingClientRect();
+    var cx = cellRect.left + cellRect.width / 2;
+    var cy = cellRect.top + cellRect.height / 2;
+    var half = size / 2;
+    var left = cx - half;
+    var right = cx + half;
+    var top = cy - half;
+    var bottom = cy + half;
+    var pad = 8;
+    var shiftX = 0;
+    var shiftY = 0;
+    if (size <= window.innerWidth - pad * 2) {
+      if (left < pad) shiftX = pad - left;
+      else if (right > window.innerWidth - pad) shiftX = window.innerWidth - pad - right;
+    } else {
+      shiftX = window.innerWidth / 2 - cx;
+    }
+    if (size <= window.innerHeight - pad * 2) {
+      if (top < pad) shiftY = pad - top;
+      else if (bottom > window.innerHeight - pad) shiftY = window.innerHeight - pad - bottom;
+    } else {
+      shiftY = window.innerHeight / 2 - cy;
+    }
+    piece.style.setProperty('--poem-focus-x', shiftX + 'px');
+    piece.style.setProperty('--poem-focus-y', shiftY + 'px');
+  }
+
+  function setPoemFocus(piece) {
+    if (!piece || !piece.classList.contains('poem')) return;
+    var nodes = document.querySelectorAll('.poem-focus');
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i] !== piece) nodes[i].classList.remove('poem-focus');
+    }
+    poemFocus = piece;
+    piece.classList.add('poem-focus');
+    clearPoemFit();
+    if (hot && hot !== piece) hot.classList.remove('hot');
+    hot = piece;
+    piece.classList.add('hot');
+    function refit() {
+      if (poemFocus !== piece) return;
+      if (isMobilePoems()) fitPoemFocusMobile(piece);
+      else fitPoem(piece);
+    }
+    requestAnimationFrame(function () {
+      refit();
+      if (poemFocusFitTimer) clearTimeout(poemFocusFitTimer);
+      poemFocusFitTimer = setTimeout(refit, 240);
+    });
+  }
+
+  function pickRandomPoemFocus() {
+    var poems = document.querySelectorAll('.piece.poem');
+    if (!poems.length) {
+      clearPoemFocus();
+      return;
+    }
+    setPoemFocus(poems[Math.floor(Math.random() * poems.length)]);
+  }
+
+  function refreshPoemLayout() {
+    if (!document.body.classList.contains('poem-on')) return;
+    if (isMobilePoems()) {
+      if (poemFocus && document.body.contains(poemFocus) && poemFocus.classList.contains('poem')) {
+        setPoemFocus(poemFocus);
+      } else {
+        pickRandomPoemFocus();
+      }
+    } else {
+      clearPoemFocus();
+      fitPoems();
+    }
+  }
+
   function setHot(el) {
     if (hot === el) return;
     if (hot) {
@@ -1482,7 +1638,9 @@ metaverse economy with ease.</p>
     hot = el;
     if (hot) {
       hot.classList.add('hot');
-      if (hot.classList.contains('poem')) fitPoem(hot);
+      if (hot.classList.contains('poem') && !(document.body.classList.contains('poem-on') && isMobilePoems())) {
+        fitPoem(hot);
+      }
     }
   }
 
@@ -1515,6 +1673,9 @@ metaverse economy with ease.</p>
       if (except && (nodes[i] === except || nodes[i].contains(except))) continue;
       nodes[i].classList.remove('poem-fit');
       nodes[i].style.removeProperty('--poem-size');
+      nodes[i].style.removeProperty('--poem-focus-scale');
+      nodes[i].style.removeProperty('--poem-focus-x');
+      nodes[i].style.removeProperty('--poem-focus-y');
     }
   }
 
@@ -2083,11 +2244,12 @@ metaverse economy with ease.</p>
     if (!projectPage.hidden) closeProject();
     hideWork();
     document.body.classList.add('poem-on');
-    fitPoems();
+    refreshPoemLayout();
   }
 
   function hidePoems() {
     document.body.classList.remove('poem-on');
+    clearPoemFocus();
     clearPoemFit();
     if (hot && hot.classList.contains('poem')) fitPoem(hot);
   }
@@ -2119,7 +2281,10 @@ metaverse economy with ease.</p>
   }
 
   window.addEventListener('scroll', syncHomeQuote, { passive: true });
-  window.addEventListener('resize', layoutHomeQuote);
+  window.addEventListener('resize', function () {
+    layoutHomeQuote();
+    if (document.body.classList.contains('poem-on')) refreshPoemLayout();
+  });
   requestAnimationFrame(layoutHomeQuote);
 
   document.getElementById('project-back').addEventListener('click', function (ev) {
@@ -2882,7 +3047,7 @@ metaverse economy with ease.</p>
       clearPoemFit();
       dropPieces(function () {
         settling = false;
-        if (document.body.classList.contains('poem-on')) fitPoems();
+        if (document.body.classList.contains('poem-on')) refreshPoemLayout();
         else if (hot && hot.classList.contains('poem')) fitPoem(hot);
         resolveMatches(depth + 1);
       });
@@ -2919,6 +3084,14 @@ metaverse economy with ease.</p>
     if (!onAbout && !e.target.closest('.about-item')) collapseAbout();
     if (document.body.classList.contains('work-on') && !e.target.closest('.work-item')) hideWork();
     if (document.body.classList.contains('poem-on') && !e.target.closest('.poem-item') && !e.target.closest('.poem')) hidePoems();
+    if (document.body.classList.contains('poem-on')) {
+      var poemHit = e.target.closest('.poem');
+      if (poemHit && insideDisk(poemHit, e.clientX, e.clientY) && isMobilePoems()) {
+        setPoemFocus(poemHit);
+        closeAll();
+        return;
+      }
+    }
     if (e.target.closest('.home-item')) {
       closeProject();
       return;
