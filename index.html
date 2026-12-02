@@ -326,6 +326,13 @@
     pointer-events: auto;
   }
 
+  /* Author display:flex beats UA [hidden]; force hide on story-ends step */
+  .home-end-prompt[hidden],
+  .home-end-matrix[hidden],
+  .home-end-choices[hidden] {
+    display: none !important;
+  }
+
   .home-end-choice {
     width: 108px;
     height: 108px;
@@ -2115,9 +2122,18 @@ metaverse economy with ease.</p>
     var prompt = homeEnd.querySelector('.home-end-prompt');
     var matrix = homeEnd.querySelector('.home-end-matrix');
     var choices = homeEnd.querySelector('.home-end-choices');
-    if (prompt) prompt.hidden = false;
-    if (matrix) matrix.hidden = true;
-    if (choices) choices.hidden = false;
+    if (prompt) {
+      prompt.hidden = false;
+      prompt.removeAttribute('aria-hidden');
+    }
+    if (matrix) {
+      matrix.hidden = true;
+      matrix.setAttribute('aria-hidden', 'true');
+    }
+    if (choices) {
+      choices.hidden = false;
+      choices.removeAttribute('aria-hidden');
+    }
   }
 
   function enterEnding() {
@@ -2171,9 +2187,19 @@ metaverse economy with ease.</p>
     var prompt = homeEnd.querySelector('.home-end-prompt');
     var matrix = homeEnd.querySelector('.home-end-matrix');
     var choices = homeEnd.querySelector('.home-end-choices');
-    if (prompt) prompt.hidden = true;
-    if (choices) choices.hidden = true;
-    if (matrix) matrix.hidden = false;
+    // Only the Matrix ending quote remains; choice UI goes away before blackout.
+    if (prompt) {
+      prompt.hidden = true;
+      prompt.setAttribute('aria-hidden', 'true');
+    }
+    if (choices) {
+      choices.hidden = true;
+      choices.setAttribute('aria-hidden', 'true');
+    }
+    if (matrix) {
+      matrix.hidden = false;
+      matrix.removeAttribute('aria-hidden');
+    }
     if (endMatrixTimer) clearTimeout(endMatrixTimer);
     endMatrixTimer = setTimeout(function () {
       endMatrixTimer = null;
