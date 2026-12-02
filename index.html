@@ -269,6 +269,27 @@
     color: var(--ink);
   }
 
+  /* Mobile: shrink truth / choice / ending Matrix quotes (~375px) */
+  @media (max-width: 720px) {
+    #home-end,
+    #home-truth {
+      gap: 1.5rem;
+      padding: max(1.25rem, 5vw);
+    }
+
+    .home-end-text {
+      max-width: 100%;
+      font-size: clamp(1.5rem, 7.2vw, 2.6rem);
+      line-height: 1.12;
+    }
+
+    /* Longer ending quote needs a bit more room on narrow screens */
+    .home-end-matrix {
+      font-size: clamp(1.25rem, 5.8vw, 2.1rem);
+      max-width: 22em;
+    }
+  }
+
   .home-end-choices {
     display: flex;
     align-items: center;
