@@ -114,6 +114,10 @@
     hyphens: none;
   }
 
+  /* Mobile-only / desktop-only soft breaks for the scroll quote */
+  .br-m { display: none; }
+  .br-d { display: inline; }
+
   .grid {
     display: grid;
     grid-template-columns: repeat(7, var(--d));
@@ -288,6 +292,10 @@
       font-size: clamp(1.25rem, 5.8vw, 2.1rem);
       max-width: 22em;
     }
+
+    /* Scroll quote: fewer words per line */
+    .br-m { display: inline; }
+    .br-d { display: none; }
   }
 
   .home-end-choices {
@@ -1274,8 +1282,7 @@ And now machines sing</span></span></div></div>
 
 <div id="home-quote" aria-hidden="true">
   <div class="home-quote-inner">
-    <p class="home-quote-text">Are we all just algorithms
-doing what we're supposed to do
+    <p class="home-quote-text">Are we all just <br class="br-m">algorithms <br class="br-d">doing <br class="br-m">what we're supposed to do
 or can we escape
 our programming?</p>
   </div>
