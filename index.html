@@ -300,7 +300,7 @@
     .br-d { display: none; }
 
     .home-quote-inner {
-      max-width: 86vw;
+      max-width: 80vw;
     }
 
     /* Story CTAs: larger tap targets on phones */
@@ -1384,7 +1384,7 @@ And now machines sing</span></span></div></div>
 
 <div id="home-quote" aria-hidden="true">
   <div class="home-quote-inner">
-    <p class="home-quote-text">Are we all just <br class="br-m">algorithms <br class="br-d">doing <br class="br-m">what we're supposed to do
+    <p class="home-quote-text">Are we all just <br class="br-m">algorithms <br class="br-d">doing <br class="br-m">what we're <br class="br-m">supposed to <br class="br-m">do
 or can we escape
 our programming?</p>
   </div>
@@ -2214,31 +2214,41 @@ metaverse economy with ease.</p>
     if (!text) return;
     var vh = window.innerHeight;
     var vw = window.innerWidth;
+    var mobile = vw <= 720;
     var maxH = Math.max(120, vh - 4);
-    // Narrow screens: leave more side padding so glyphs aren't clipped.
-    var maxW = Math.floor(vw * (vw <= 720 ? 0.86 : 0.96));
-    // Target ~40% larger than the prior ~54pt on-screen fit.
-    var target = Math.min(120, Math.round(54 * 1.4));
-    var size = 120;
-    text.style.fontSize = size + 'pt';
-    // Lift CSS max-width while measuring — otherwise offsetWidth is capped
-    // at 96vw and never reports true text overflow.
+    // Narrow screens: keep clear side padding so glyphs aren't clipped.
+    var maxW = Math.floor(vw * (mobile ? 0.8 : 0.96));
+    var minSize = mobile ? 11 : 28;
+    // Lift CSS max-width while measuring — otherwise widths are capped by vw
+    // and never report true text overflow.
     var prevMax = homeQuoteInner.style.maxWidth;
     homeQuoteInner.style.maxWidth = 'none';
     function overflows() {
-      return homeQuoteInner.offsetHeight > maxH ||
+      return text.scrollWidth > maxW ||
+        homeQuoteInner.scrollWidth > maxW ||
         homeQuoteInner.offsetWidth > maxW ||
-        text.scrollWidth > maxW;
+        homeQuoteInner.scrollHeight > maxH ||
+        homeQuoteInner.offsetHeight > maxH;
     }
+    // Binary search the largest size that fits the viewport budget.
+    var lo = minSize;
+    var hi = 120;
+    var best = minSize;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      text.style.fontSize = mid + 'pt';
+      if (overflows()) {
+        hi = mid - 1;
+      } else {
+        best = mid;
+        lo = mid + 1;
+      }
+    }
+    text.style.fontSize = best + 'pt';
     var guard = 0;
-    while (guard < 160 && overflows() && size > target) {
-      size -= 1;
-      text.style.fontSize = size + 'pt';
-      guard++;
-    }
-    while (guard < 200 && overflows() && size > 28) {
-      size -= 1;
-      text.style.fontSize = size + 'pt';
+    while (guard < 48 && overflows() && best > minSize) {
+      best -= 1;
+      text.style.fontSize = best + 'pt';
       guard++;
     }
     homeQuoteInner.style.maxWidth = prevMax;
@@ -2351,6 +2361,9 @@ metaverse economy with ease.</p>
     if (document.body.classList.contains('poem-on')) refreshPoemLayout();
   });
   requestAnimationFrame(layoutHomeQuote);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { layoutHomeQuote(); }).catch(function () {});
+  }
 
   document.getElementById('project-back').addEventListener('click', function (ev) {
     ev.stopPropagation();
