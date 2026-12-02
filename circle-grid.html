@@ -293,9 +293,13 @@
       max-width: 22em;
     }
 
-    /* Scroll quote: fewer words per line */
+    /* Scroll quote: fewer words per line + tighter fit */
     .br-m { display: inline; }
     .br-d { display: none; }
+
+    .home-quote-inner {
+      max-width: 86vw;
+    }
   }
 
   .home-end-choices {
@@ -1983,14 +1987,22 @@ metaverse economy with ease.</p>
     var text = homeQuoteInner.querySelector('.home-quote-text');
     if (!text) return;
     var vh = window.innerHeight;
+    var vw = window.innerWidth;
     var maxH = Math.max(120, vh - 4);
-    var maxW = Math.floor(window.innerWidth * 0.96);
+    // Narrow screens: leave more side padding so glyphs aren't clipped.
+    var maxW = Math.floor(vw * (vw <= 720 ? 0.86 : 0.96));
     // Target ~40% larger than the prior ~54pt on-screen fit.
     var target = Math.min(120, Math.round(54 * 1.4));
     var size = 120;
     text.style.fontSize = size + 'pt';
+    // Lift CSS max-width while measuring — otherwise offsetWidth is capped
+    // at 96vw and never reports true text overflow.
+    var prevMax = homeQuoteInner.style.maxWidth;
+    homeQuoteInner.style.maxWidth = 'none';
     function overflows() {
-      return homeQuoteInner.offsetHeight > maxH || homeQuoteInner.offsetWidth > maxW;
+      return homeQuoteInner.offsetHeight > maxH ||
+        homeQuoteInner.offsetWidth > maxW ||
+        text.scrollWidth > maxW;
     }
     var guard = 0;
     while (guard < 160 && overflows() && size > target) {
@@ -2003,6 +2015,7 @@ metaverse economy with ease.</p>
       text.style.fontSize = size + 'pt';
       guard++;
     }
+    homeQuoteInner.style.maxWidth = prevMax;
   }
 
   function layoutHomeQuote() {
