@@ -577,6 +577,52 @@
     animation: menu-wash 18s ease-in-out infinite;
   }
 
+  /* Live poem portal: quiet always-on wash (not hover-only) */
+  .poem.poem-portal {
+    cursor: none;
+  }
+
+  .poem.poem-portal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background-image: linear-gradient(
+      128deg,
+      color-mix(in srgb, var(--c) 70%, #2a2521) 0%,
+      var(--c) 30%,
+      var(--h) 54%,
+      color-mix(in srgb, var(--h) 68%, #f4f0e8) 76%,
+      color-mix(in srgb, var(--c) 52%, var(--h)) 100%
+    );
+    background-size: 240% 240%;
+    background-position: 0% 40%;
+    opacity: 0.42;
+    animation: menu-wash 22s ease-in-out infinite, poem-portal-breathe 7.5s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .poem.poem-portal .caption {
+    z-index: 2;
+  }
+
+  .poem.poem-portal.hot::before {
+    opacity: 0.78;
+  }
+
+  @keyframes poem-portal-breathe {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.08); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .poem.poem-portal::before {
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+
   .project-cover {
     display: none;
   }
@@ -1349,7 +1395,8 @@
     <div class="cell"><div class="circle piece poem" data-c="#d6cbbc" data-h="#c0b5a6" style="--c:#d6cbbc;--h:#c0b5a6"><span class="caption"><span class="poem-lines">The reality of it all is that it was all a dream</span></span></div></div>
     <div class="cell"><div class="circle piece poem" data-c="#c9a56e" data-h="#e1bd86" style="--c:#c9a56e;--h:#e1bd86"><span class="caption"><span class="poem-lines">We romanticize stars as if they don’t have the power to combust us into oblivion; as if, were we any closer, they would not burn us alive.</span></span></div></div>
     <div class="cell"><div class="circle piece project" data-c="#c3927d" data-h="#dbaa95" data-href="https://www.ingredientpals.com/" style="--c:#c3927d;--h:#dbaa95"><span class="caption"><span class="t">Ingredient Pals</span></span></div></div>
-    <div class="cell"><div class="circle piece" data-c="#d6cbbc" data-h="#c0b5a6" style="--c:#d6cbbc;--h:#c0b5a6"></div></div>
+    <div class="cell"><div class="circle piece poem poem-portal" data-c="#c3927d" data-h="#dbaa95" data-href="science-poem.html" style="--c:#c3927d;--h:#dbaa95" role="link" tabindex="0" aria-label="Open untitled poem"><span class="caption"><span class="poem-lines">You were the science
+to my complicated math</span></span></div></div>
 
     <div class="cell"><div class="circle piece project" data-c="#9da17d" data-h="#b5b995" data-href="citi-ventures.html" style="--c:#9da17d;--h:#b5b995"><span class="caption"><span class="t">Citi Ventures D10x Accelerator</span></span></div></div>
     <div class="cell"><div class="circle piece poem" data-c="#c09da4" data-h="#aa878e" style="--c:#c09da4;--h:#aa878e"><span class="caption"><span class="poem-title">Blockchange</span><span class="poem-lines">Imagine how much different the world would be if our hearts were open books - if we no longer hid our feelings in closets and cupboards. Imagine if our thoughts, ideas and emotions were completely traceable and transparent - logged and linear as if we were the living, breathing blockchain of ourselves. Imagine how it would change things. How it would change us.</span></span></div></div>
@@ -3307,6 +3354,14 @@ metaverse economy with ease.</p>
     }, wait);
   }
 
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var portal = e.target.closest('.poem[data-href]');
+    if (!portal || tool === 'paint') return;
+    e.preventDefault();
+    openProject(portal);
+  });
+
   document.addEventListener('click', function (e) {
     if (document.body.classList.contains('ending') || document.body.classList.contains('truth') || document.body.classList.contains('blackout')) return;
     if (document.body.classList.contains('gate')) {
@@ -3327,6 +3382,13 @@ metaverse economy with ease.</p>
     if (!onAbout && !onMenuToggle && !e.target.closest('.about-item')) collapseAbout();
     if (document.body.classList.contains('work-on') && !onMenuToggle && !e.target.closest('.work-item')) hideWork();
     if (document.body.classList.contains('poem-on') && !onMenuToggle && !e.target.closest('.poem-item') && !e.target.closest('.poem')) hidePoems();
+    if (tool !== 'paint') {
+      var poemLink = e.target.closest('.poem[data-href]');
+      if (poemLink && insideDisk(poemLink, e.clientX, e.clientY)) {
+        openProject(poemLink);
+        return;
+      }
+    }
     if (document.body.classList.contains('poem-on')) {
       var poemHit = e.target.closest('.poem');
       if (poemHit && insideDisk(poemHit, e.clientX, e.clientY) && isMobilePoems()) {
