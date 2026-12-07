@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breanna's Website</title>
+<meta name="description" content="sometimes i think — a poem by Breanna Faye.">
+<link rel="stylesheet" href="project-page.css?v=white-tri">
+<style>
+  :root {
+    --ground: #a4988a;
+    --ink: #2a2521;
+    --line: rgba(42, 37, 33, 0.38);
+    --veil: rgba(244, 240, 232, 0.14);
+    --plate: #9da17d;
+  }
+
+  html, body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    background:
+      radial-gradient(120% 90% at 18% 10%, rgba(244, 240, 232, 0.28), transparent 52%),
+      radial-gradient(90% 70% at 84% 78%, rgba(157, 161, 125, 0.26), transparent 50%),
+      radial-gradient(70% 55% at 48% 44%, rgba(181, 185, 149, 0.14), transparent 58%),
+      linear-gradient(165deg, #b6aa9c 0%, #a4988a 42%, #95897c 100%);
+    color: var(--ink);
+  }
+
+  .grain {
+    opacity: 0.28;
+  }
+
+  #page {
+    min-height: 100vh;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+  }
+
+  .poem-stage {
+    position: relative;
+    width: min(38rem, calc(100vw - 4.5rem));
+    padding: clamp(4.5rem, 10vh, 6.5rem) 0.5rem clamp(3rem, 8vh, 5rem);
+  }
+
+  .poem {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    text-align: center;
+  }
+
+  .poem-title {
+    margin: 0 0 1.2rem;
+    font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    font-size: clamp(0.78rem, 1.5vw, 0.9rem);
+    letter-spacing: 0.16em;
+    text-transform: lowercase;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(0.4rem);
+    transition:
+      opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .poem-title.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .stanza {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.34rem;
+  }
+
+  .line {
+    margin: 0;
+    max-width: 34ch;
+    font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    font-size: clamp(1rem, 2.1vw, 1.28rem);
+    line-height: 1.42;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+    opacity: 0;
+    transform: translateY(0.45rem);
+    transition:
+      opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .line.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .connector {
+    position: relative;
+    width: 1px;
+    height: 1.7rem;
+    margin: 0.55rem 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+
+  .connector::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      var(--line) 18%,
+      var(--line) 82%,
+      transparent 100%
+    );
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .connector.is-in {
+    opacity: 1;
+  }
+
+  .connector.is-in::before {
+    transform: scaleY(1);
+  }
+
+  .poem-veil {
+    position: absolute;
+    inset: 4% 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 42%, var(--veil), transparent 68%);
+    pointer-events: none;
+    z-index: -1;
+    animation: veil-drift 18s ease-in-out infinite;
+  }
+
+  @keyframes veil-drift {
+    0%, 100% { transform: scale(1) translateY(0); opacity: 0.7; }
+    50% { transform: scale(1.05) translateY(-1.2%); opacity: 1; }
+  }
+
+  @media (max-width: 640px) {
+    .poem-stage {
+      width: min(100%, calc(100vw - 2.75rem));
+      padding-top: 5.5rem;
+    }
+
+    .line {
+      max-width: 28ch;
+      font-size: clamp(0.95rem, 4.4vw, 1.12rem);
+    }
+
+    .connector {
+      height: 1.5rem;
+      margin: 0.5rem 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .poem-title,
+    .line,
+    .connector,
+    .connector::before {
+      transition: none;
+    }
+
+    .poem-title,
+    .line {
+      opacity: 1;
+      transform: none;
+    }
+
+    .connector {
+      opacity: 1;
+    }
+
+    .connector::before {
+      transform: none;
+    }
+
+    .poem-veil {
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+<svg class="grain" aria-hidden="true">
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#paper)"/>
+</svg>
+
+<div class="menu-wrap">
+  <button class="menu" type="button" aria-label="Back" aria-pressed="false">
+    <span class="back-tri" aria-hidden="true">
+      <svg viewBox="0 0 14 16">
+        <polygon points="14,0 0,8 14,16" fill="currentColor"/>
+      </svg>
+    </span>
+  </button>
+</div>
+
+<article id="page">
+  <div class="poem-stage">
+    <div class="poem-veil" aria-hidden="true"></div>
+    <div class="poem" role="group" aria-label="sometimes i think">
+      <p class="poem-title" data-delay="0">sometimes i think</p>
+      <div class="stanza">
+        <p class="line" data-delay="320">Sometimes I think about</p>
+        <p class="line" data-delay="640">Curiously nonsensical things</p>
+        <p class="line" data-delay="960">Like how the galaxy looks down on our oceans</p>
+        <p class="line" data-delay="1280">and sees a helpless cup of water to quench its temporary thirst</p>
+      </div>
+      <div class="connector" data-delay="1680" aria-hidden="true"></div>
+      <div class="stanza">
+        <p class="line" data-delay="1960">And if we’re the only blue planet near here I imagine</p>
+        <p class="line" data-delay="2280">sometimes God washes His hands in the middle of the Pacific</p>
+        <p class="line" data-delay="2600">Whereas the blue globe of oceans to us is this  incomprehensible thing</p>
+        <p class="line" data-delay="2920">Too complex to understand</p>
+        <p class="line" data-delay="3240">Too immense to be vulnerable</p>
+        <p class="line" data-delay="3560">Too vast to take care of</p>
+      </div>
+      <div class="connector" data-delay="3960" aria-hidden="true"></div>
+      <div class="stanza">
+        <p class="line" data-delay="4240">But our tears have to go</p>
+        <p class="line" data-delay="4560">somewhere</p>
+        <p class="line" data-delay="4880">And our hearts have to tear</p>
+        <p class="line" data-delay="5200">sometimes</p>
+        <p class="line" data-delay="5520">And our lives have to mean</p>
+        <p class="line" data-delay="5840">something</p>
+      </div>
+      <div class="connector" data-delay="6240" aria-hidden="true"></div>
+      <div class="stanza">
+        <p class="line" data-delay="6520">Some Thing or Being tells me we’re not alone in this,</p>
+        <p class="line" data-delay="6840">Even though every day</p>
+        <p class="line" data-delay="7160">that’s what I go home to</p>
+        <p class="line" data-delay="7480">While praying these minutes and hours and years collected</p>
+        <p class="line" data-delay="7800">End up a mere fraction of the chances we get</p>
+        <p class="line" data-delay="8120">to accomplish what it was we set off to do</p>
+        <p class="line" data-delay="8440">Wishing on burning stars we already know</p>
+        <p class="line" data-delay="8760">died one by one a thousand years ago</p>
+      </div>
+    </div>
+  </div>
+</article>
+
+<div id="cursor" aria-hidden="true">
+  <svg viewBox="0 0 31.1769 18" width="38.105" height="22">
+    <polygon points="0,0 31.1769,0 31.1769,18" fill="currentColor"/>
+  </svg>
+</div>
+
+<script src="project-page.js?v=white-tri"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nodes = document.querySelectorAll('.poem-title, .line, .connector');
+  if (reduce) {
+    for (var i = 0; i < nodes.length; i++) nodes[i].classList.add('is-in');
+    return;
+  }
+  for (var n = 0; n < nodes.length; n++) {
+    (function (el) {
+      var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+      window.setTimeout(function () {
+        el.classList.add('is-in');
+      }, delay);
+    })(nodes[n]);
+  }
+})();
+</script>
+</body>
+</html>
