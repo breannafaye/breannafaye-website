@@ -10,11 +10,13 @@
   :root {
     --ground: #a4988a;
     --ink: #2a2521;
-    --line: rgba(42, 37, 33, 0.38);
-    --veil: rgba(244, 240, 232, 0.14);
+    --connector: rgba(42, 37, 33, 0.42);
   }
 
   html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
     background:
       radial-gradient(120% 90% at 18% 12%, rgba(244, 240, 232, 0.28), transparent 52%),
       radial-gradient(90% 70% at 88% 78%, rgba(112, 154, 149, 0.22), transparent 48%),
@@ -29,145 +31,94 @@
 
   #page {
     min-height: 100vh;
+    min-height: 100dvh;
     padding: 0;
-    display: grid;
-    place-items: center;
     color: var(--ink);
   }
 
-  .poem-stage {
+  .container {
     position: relative;
-    width: min(34rem, calc(100vw - 4.5rem));
-    padding: clamp(4.5rem, 12vh, 7rem) 0.5rem clamp(3rem, 8vh, 5rem);
-  }
-
-  .poem {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    text-align: center;
-  }
-
-  .couplet {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
   }
 
   .line {
+    position: absolute;
     margin: 0;
-    max-width: 28ch;
     font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-weight: 400;
-    font-size: clamp(1.15rem, 2.6vw, 1.55rem);
-    line-height: 1.45;
+    font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+    line-height: 1.35;
     letter-spacing: 0.01em;
     color: var(--ink);
-    text-wrap: pretty;
     opacity: 0;
-    transform: translateY(0.55rem);
-    transition:
-      opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .line.is-in {
-    opacity: 1;
-    transform: translateY(0);
+    transition: opacity 1s ease-in-out;
+    white-space: nowrap;
+    max-width: none;
   }
 
   .connector {
-    position: relative;
-    width: 1px;
-    height: 2.6rem;
-    margin: 0.85rem 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity 500ms ease;
-  }
-
-  .connector::before {
-    content: "";
     position: absolute;
-    inset: 0;
+    width: 2px;
+    height: 0;
     background: linear-gradient(
       180deg,
       transparent 0%,
-      var(--line) 18%,
-      var(--line) 82%,
+      var(--connector) 12%,
+      var(--connector) 88%,
       transparent 100%
     );
-    transform: scaleY(0);
-    transform-origin: top center;
-    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .connector.is-in {
-    opacity: 1;
-  }
-
-  .connector.is-in::before {
-    transform: scaleY(1);
-  }
-
-  .poem-veil {
-    position: absolute;
-    inset: 8% 4%;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 50% 42%, var(--veil), transparent 68%);
+    transition: height 1s ease-in-out;
     pointer-events: none;
-    z-index: -1;
-    animation: veil-drift 18s ease-in-out infinite;
   }
 
-  @keyframes veil-drift {
-    0%, 100% { transform: scale(1) translateY(0); opacity: 0.7; }
-    50% { transform: scale(1.06) translateY(-1.5%); opacity: 1; }
-  }
+  /* Desktop / tablet constellation (from coded-poetries reference) */
+  #line1 { top: 10%; left: 20%; }
+  #line2 { top: 20%; left: 40%; }
+  #line3 { top: 30%; left: 70%; }
+  #line4 { top: 50%; left: 60%; }
+  #line5 { top: 60%; left: 30%; }
+  #line6 { top: 70%; left: 50%; }
+  #line7 { top: 80%; left: 40%; }
+  #line8 { top: 90%; left: 70%; }
 
-  @media (max-width: 640px) {
-    .poem-stage {
-      width: min(100%, calc(100vw - 2.75rem));
-      padding-top: 5.5rem;
-    }
+  #conn1 { top: 15%; left: 25%; }
+  #conn2 { top: 25%; left: 50%; }
+  #conn3 { top: 40%; left: 65%; }
+  #conn4 { top: 55%; left: 45%; }
+  #conn5 { top: 65%; left: 40%; }
+  #conn6 { top: 75%; left: 35%; }
 
+  @media (max-width: 720px) {
     .line {
-      max-width: 24ch;
-      font-size: clamp(1.05rem, 5.2vw, 1.3rem);
+      font-size: clamp(0.92rem, 4.1vw, 1.15rem);
+      white-space: normal;
+      max-width: min(58vw, 16rem);
     }
 
-    .connector {
-      height: 2.1rem;
-      margin: 0.7rem 0;
-    }
+    #line1 { top: 11%; left: 6%; }
+    #line2 { top: 21%; left: 26%; }
+    #line3 { top: 31%; left: 42%; }
+    #line4 { top: 43%; left: 10%; }
+    #line5 { top: 55%; left: 6%; }
+    #line6 { top: 66%; left: 28%; }
+    #line7 { top: 78%; left: 10%; }
+    #line8 { top: 89%; left: 34%; }
+
+    #conn1 { top: 15%; left: 12%; }
+    #conn2 { top: 25%; left: 58%; }
+    #conn3 { top: 36%; left: 70%; }
+    #conn4 { top: 49%; left: 52%; }
+    #conn5 { top: 60%; left: 48%; }
+    #conn6 { top: 72%; left: 54%; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .line,
-    .connector,
-    .connector::before {
-      transition: none;
-    }
-
-    .line {
-      opacity: 1;
-      transform: none;
-    }
-
     .connector {
-      opacity: 1;
-    }
-
-    .connector::before {
-      transform: none;
-    }
-
-    .poem-veil {
-      animation: none;
+      transition: none;
     }
   }
 </style>
@@ -192,29 +143,22 @@
 </div>
 
 <article id="page">
-  <div class="poem-stage">
-    <div class="poem-veil" aria-hidden="true"></div>
-    <div class="poem" role="group" aria-label="Untitled poem">
-      <div class="couplet">
-        <p class="line" data-delay="0">You were the science</p>
-        <p class="line" data-delay="420">to my complicated math</p>
-      </div>
-      <div class="connector" data-delay="900" aria-hidden="true"></div>
-      <div class="couplet">
-        <p class="line" data-delay="1180">The calm before the storm</p>
-        <p class="line" data-delay="1600">and the soft cry after the wrath</p>
-      </div>
-      <div class="connector" data-delay="2080" aria-hidden="true"></div>
-      <div class="couplet">
-        <p class="line" data-delay="2360">Your skin was an open flame</p>
-        <p class="line" data-delay="2780">That I willingly let burn me</p>
-      </div>
-      <div class="connector" data-delay="3260" aria-hidden="true"></div>
-      <div class="couplet">
-        <p class="line" data-delay="3540">Because getting too close</p>
-        <p class="line" data-delay="3960">Was never not an option</p>
-      </div>
-    </div>
+  <div class="container" role="group" aria-label="Untitled poem">
+    <p class="line" id="line1">You were the science</p>
+    <p class="line" id="line2">to my complicated math</p>
+    <p class="line" id="line3">The calm before the storm</p>
+    <p class="line" id="line4">and the soft cry after the wrath</p>
+    <p class="line" id="line5">Your skin was an open flame</p>
+    <p class="line" id="line6">That I willingly let burn me</p>
+    <p class="line" id="line7">Because getting too close</p>
+    <p class="line" id="line8">Was never not an option</p>
+
+    <div class="connector" id="conn1" aria-hidden="true"></div>
+    <div class="connector" id="conn2" aria-hidden="true"></div>
+    <div class="connector" id="conn3" aria-hidden="true"></div>
+    <div class="connector" id="conn4" aria-hidden="true"></div>
+    <div class="connector" id="conn5" aria-hidden="true"></div>
+    <div class="connector" id="conn6" aria-hidden="true"></div>
   </div>
 </article>
 
@@ -227,20 +171,51 @@
 <script src="project-page.js?v=white-tri"></script>
 <script>
 (function () {
+  var lines = [
+    { id: 'line1', delay: 0 },
+    { id: 'line2', delay: 1000 },
+    { id: 'line3', delay: 2000 },
+    { id: 'line4', delay: 3000 },
+    { id: 'line5', delay: 4000 },
+    { id: 'line6', delay: 5000 },
+    { id: 'line7', delay: 6000 },
+    { id: 'line8', delay: 7000 }
+  ];
+
+  var connectors = [
+    { id: 'conn1', delay: 1500, height: '10%' },
+    { id: 'conn2', delay: 2500, height: '15%' },
+    { id: 'conn3', delay: 3500, height: '20%' },
+    { id: 'conn4', delay: 4500, height: '10%' },
+    { id: 'conn5', delay: 5500, height: '15%' },
+    { id: 'conn6', delay: 6500, height: '20%' }
+  ];
+
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var nodes = document.querySelectorAll('.line, .connector');
+
+  function showLine(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.opacity = '1';
+  }
+
+  function growConnector(id, height) {
+    var el = document.getElementById(id);
+    if (el) el.style.height = height;
+  }
+
   if (reduce) {
-    for (var i = 0; i < nodes.length; i++) nodes[i].classList.add('is-in');
+    for (var i = 0; i < lines.length; i++) showLine(lines[i].id);
+    for (var c = 0; c < connectors.length; c++) growConnector(connectors[c].id, connectors[c].height);
     return;
   }
-  for (var n = 0; n < nodes.length; n++) {
-    (function (el) {
-      var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
-      window.setTimeout(function () {
-        el.classList.add('is-in');
-      }, delay);
-    })(nodes[n]);
-  }
+
+  lines.forEach(function (line) {
+    setTimeout(function () { showLine(line.id); }, line.delay);
+  });
+
+  connectors.forEach(function (conn) {
+    setTimeout(function () { growConnector(conn.id, conn.height); }, conn.delay);
+  });
 })();
 </script>
 </body>
