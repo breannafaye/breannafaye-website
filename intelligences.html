@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breanna's Website</title>
+<meta name="description" content="Intelligences — a poem by Breanna Faye.">
+<link rel="stylesheet" href="project-page.css?v=white-tri">
+<style>
+  :root {
+    --ground: #a4988a;
+    --ink: #2a2521;
+    --line: rgba(42, 37, 33, 0.38);
+    --veil: rgba(244, 240, 232, 0.14);
+    --plate: #909aa9;
+  }
+
+  html, body {
+    background:
+      radial-gradient(120% 90% at 18% 12%, rgba(244, 240, 232, 0.28), transparent 52%),
+      radial-gradient(90% 70% at 86% 80%, rgba(144, 154, 169, 0.28), transparent 50%),
+      radial-gradient(70% 55% at 48% 44%, rgba(168, 178, 193, 0.16), transparent 58%),
+      linear-gradient(165deg, #b6aa9c 0%, #a4988a 42%, #95897c 100%);
+    color: var(--ink);
+  }
+
+  .grain {
+    opacity: 0.28;
+  }
+
+  #page {
+    min-height: 100vh;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+  }
+
+  .poem-stage {
+    position: relative;
+    width: min(36rem, calc(100vw - 4.5rem));
+    padding: clamp(4rem, 10vh, 6rem) 0.5rem clamp(2.5rem, 6vh, 4rem);
+  }
+
+  .poem {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    text-align: center;
+  }
+
+  .poem-title {
+    margin: 0 0 1.25rem;
+    font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    font-size: clamp(0.78rem, 1.5vw, 0.9rem);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(0.4rem);
+    transition:
+      opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .poem-title.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .stanza {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .line {
+    margin: 0;
+    max-width: 32ch;
+    font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.08rem, 2.4vw, 1.42rem);
+    line-height: 1.48;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+    opacity: 0;
+    transform: translateY(0.55rem);
+    transition:
+      opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .line.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .connector {
+    position: relative;
+    width: 1px;
+    height: 2rem;
+    margin: 0.7rem 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+
+  .connector::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      var(--line) 18%,
+      var(--line) 82%,
+      transparent 100%
+    );
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .connector.is-in {
+    opacity: 1;
+  }
+
+  .connector.is-in::before {
+    transform: scaleY(1);
+  }
+
+  .poem-veil {
+    position: absolute;
+    inset: 6% 2%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 42%, var(--veil), transparent 68%);
+    pointer-events: none;
+    z-index: -1;
+    animation: veil-drift 18s ease-in-out infinite;
+  }
+
+  @keyframes veil-drift {
+    0%, 100% { transform: scale(1) translateY(0); opacity: 0.7; }
+    50% { transform: scale(1.06) translateY(-1.5%); opacity: 1; }
+  }
+
+  @media (max-width: 640px) {
+    .poem-stage {
+      width: min(100%, calc(100vw - 2.75rem));
+      padding-top: 5.5rem;
+    }
+
+    .line {
+      max-width: 26ch;
+      font-size: clamp(1.02rem, 4.8vw, 1.24rem);
+    }
+
+    .connector {
+      height: 1.85rem;
+      margin: 0.65rem 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .poem-title,
+    .line,
+    .connector,
+    .connector::before {
+      transition: none;
+    }
+
+    .poem-title,
+    .line {
+      opacity: 1;
+      transform: none;
+    }
+
+    .connector {
+      opacity: 1;
+    }
+
+    .connector::before {
+      transform: none;
+    }
+
+    .poem-veil {
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+<svg class="grain" aria-hidden="true">
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#paper)"/>
+</svg>
+
+<div class="menu-wrap">
+  <button class="menu" type="button" aria-label="Back" aria-pressed="false">
+    <span class="back-tri" aria-hidden="true">
+      <svg viewBox="0 0 14 16">
+        <polygon points="14,0 0,8 14,16" fill="currentColor"/>
+      </svg>
+    </span>
+  </button>
+</div>
+
+<article id="page">
+  <div class="poem-stage">
+    <div class="poem-veil" aria-hidden="true"></div>
+    <div class="poem" role="group" aria-label="Intelligences">
+      <p class="poem-title" data-delay="0">Intelligences</p>
+      <div class="stanza">
+        <p class="line" data-delay="380">We dig, towards our own peril with grace</p>
+        <p class="line" data-delay="780">Hands deep into the mud</p>
+        <p class="line" data-delay="1180">Fingernail tips tap</p>
+        <p class="line" data-delay="1580">Molding slop like eloquently thrown clay</p>
+      </div>
+      <div class="connector" data-delay="2100" aria-hidden="true"></div>
+      <div class="stanza">
+        <p class="line" data-delay="2420">Hardened to the light that pseudo</p>
+        <p class="line" data-delay="2820">Intelligences bring</p>
+      </div>
+      <div class="connector" data-delay="3340" aria-hidden="true"></div>
+      <div class="stanza">
+        <p class="line" data-delay="3660">One click, instant</p>
+        <p class="line" data-delay="4060">A few good words,</p>
+        <p class="line" data-delay="4460">A few thousand tasks…</p>
+        <p class="line" data-delay="4860">And now machines sing</p>
+      </div>
+    </div>
+  </div>
+</article>
+
+<div id="cursor" aria-hidden="true">
+  <svg viewBox="0 0 31.1769 18" width="38.105" height="22">
+    <polygon points="0,0 31.1769,0 31.1769,18" fill="currentColor"/>
+  </svg>
+</div>
+
+<script src="project-page.js?v=white-tri"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nodes = document.querySelectorAll('.poem-title, .line, .connector');
+  if (reduce) {
+    for (var i = 0; i < nodes.length; i++) nodes[i].classList.add('is-in');
+    return;
+  }
+  for (var n = 0; n < nodes.length; n++) {
+    (function (el) {
+      var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+      window.setTimeout(function () {
+        el.classList.add('is-in');
+      }, delay);
+    })(nodes[n]);
+  }
+})();
+</script>
+</body>
+</html>
